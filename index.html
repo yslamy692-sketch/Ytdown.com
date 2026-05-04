@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A&R Horjun2down Pro</title>
+    <style>
+        body { background: #050505; color: white; font-family: sans-serif; text-align: center; padding: 20px; }
+        .card { background: #111; border: 2px solid #d4af37; padding: 30px; border-radius: 20px; max-width: 400px; margin: auto; }
+        h1 { color: #d4af37; letter-spacing: 2px; }
+        input { width: 85%; padding: 12px; margin: 15px 0; background: #000; border: 1px solid #333; color: white; border-radius: 8px; outline: none; }
+        button { background: #d4af37; color: black; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 90%; }
+        #status { display: none; color: #d4af37; margin-top: 15px; }
+        .result { display: none; margin-top: 20px; padding: 15px; background: #1a1a1a; border-radius: 10px; }
+        .dl-btn { display: block; margin-top: 10px; padding: 10px; background: #28a745; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>A&R LOADER</h1>
+    <input type="text" id="videoLink" placeholder="YouTube URL bärde goýuň...">
+    <button onclick="download()">WIDEOYNY ÇEK</button>
+    <div id="status">Serwerden jogap garaşylýar...</div>
+
+    <div id="resBox" class="result">
+        <h4 id="vTitle" style="color:#d4af37; margin-bottom:10px;">Wideo taýýar!</h4>
+        <div id="links"></div>
+    </div>
+</div>
+
+<script>
+    async function download() {
+        const link = document.getElementById('videoLink').value;
+        const status = document.getElementById('status');
+        const resBox = document.getElementById('resBox');
+        const links = document.getElementById('links');
+
+        if(!link) return alert("Link ýaz!");
+
+        status.style.display = "block";
+        resBox.style.display = "none";
+
+        // Seniň halky API kiltiň we serweriň
+        const apiKey = "a50cb0995fbd89c7e449e862588e9bd4bd1babb3";
+        const apiUrl = "https://p.savenow.to/process";
+
+        try {
+            // Serwere göni soraýjy ugradýarys
+            const response = await fetch(`${apiUrl}?url=${encodeURIComponent(link)}&key=${apiKey}`);
+            const data = await response.json();
+
+            if(data && (data.url || data.link)) {
+                const finalUrl = data.url || data.link;
+                links.innerHTML = `<a href="${finalUrl}" class="dl-btn" target="_blank">MP4 ÝÜKLE</a>`;
+                resBox.style.display = "block";
+            } else {
+                alert("Serwer wideony tapmady. Başga link synap gör.");
+            }
+        } catch (e) {
+            // Eger CORS bökdençlik berse, bu ýönekeýleşdirilen linki ulanar
+            console.log("Göni baglanyşykda mesele boldy, alternatiw ýol synalýar...");
+            window.open(`https://p.savenow.to/?url=${link}`, '_blank');
+        } finally {
+            status.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
